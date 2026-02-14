@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Roomly Global Platform</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #f5f0e6, #efe6d8);
+}
+
+header {
+    background:#e6dccb;
+    padding:15px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+nav {
+    text-align:center;
+    padding:10px;
+}
+
+nav button {
+    padding:8px 15px;
+    margin:5px;
+    border:none;
+    background:#d8cfc0;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.page {
+    display:none;
+    padding:30px;
+}
+
+.active {
+    display:block;
+}
+
+.card {
+    background:white;
+    padding:15px;
+    margin:15px 0;
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+button.action {
+    background:#cbbda8;
+}
+
+textarea, input {
+    width:95%;
+    padding:8px;
+    margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>Roomly Global Community</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('platform')">Platforms</button>
+<button onclick="showPage('about')">About</button>
+<button onclick="showPage('contact')">Contact</button>
+<button onclick="showPage('policy')">Privacy</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<h2>Welcome</h2>
+<p>Join a global community platform where rooms are managed by two admins and users can participate responsibly.</p>
+<button onclick="showPage('platform')">Enter Platform</button>
+</div>
+
+<!-- PLATFORM PAGE -->
+<div id="platform" class="page">
+<h2>Available Platforms</h2>
+
+<div class="card">
+<h3>Global Tech Academy</h3>
+<button onclick="openPlatform('global')">Open</button>
+</div>
+
+<div class="card">
+<h3>Prasadi Academy</h3>
+<button onclick="openPlatform('prasadi')">Open</button>
+</div>
+
+</div>
+
+<!-- ROOMS -->
+<div id="rooms" class="page">
+<h2 id="platformTitle"></h2>
+<div id="roomList"></div>
+</div>
+
+<!-- POSTS -->
+<div id="posts" class="page">
+<h2 id="roomTitle"></h2>
+<div id="membershipStatus"></div>
+
+<textarea id="postInput" placeholder="Write a post..."></textarea>
+<button onclick="addPost()">Post</button>
+
+<div id="postList"></div>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page">
+<h2>About Us</h2>
+<p>
+Roomly is a global community-driven digital platform designed to help people connect
+within structured rooms managed by responsible administrators. Users can visit public
+rooms, join one community as a member, and participate respectfully. Our system
+encourages accountability, transparency, and safe communication across schools,
+organizations, and social groups worldwide.
+</p>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="page">
+<h2>Contact Us</h2>
+<form action="mailto:swopnilshah2007@gmail.com" method="post" enctype="text/plain">
+<input type="text" placeholder="Your Name" required>
+<input type="email" placeholder="Your Email" required>
+<textarea placeholder="Your Message" required></textarea>
+<button type="submit">Send</button>
+</form>
+</div>
+
+<!-- POLICY -->
+<div id="policy" class="page">
+<h2>Privacy & Policy</h2>
+<p>
+Users are fully responsible for their actions and content. The platform is not liable
+for interpersonal disputes, defamation, or misinformation. Two administrators govern
+each room and may restrict access. Private rooms are confidential spaces. Harassment,
+threats, illegal activity, file tampering, hacking attempts, or abuse will result in
+removal. By using this platform, users legally accept digital responsibility and agree
+to all operational policies and accountability standards.
+</p>
+</div>
+
+<script>
+let userRoom = null;
+let currentPlatform = null;
+let currentRoom = null;
+
+let data = {
+    global: {
+        "G1": {public:true, admins:["Admin1","Admin2"], posts:[]},
+        "G2": {public:false, admins:["Admin1","Admin2"], posts:[]}
+    },
+    prasadi: {
+        "D1": {public:true, admins:["Admin1","Admin2"], posts:[]},
+        "D2": {public:true, admins:["Admin1","Admin2"], posts:[]},
+        "D3": {public:true, admins:["Admin1","Admin2"], posts:[]},
+        "D4": {public:false, admins:["Admin1","Admin2"], posts:[]},
+        "D5": {public:true, admins:["Admin1","Admin2"], posts:[]},
+        "S1": {public:true, admins:["Admin1","Admin2"], posts:[]},
+        "S2": {public:false, admins:["Admin1","Admin2"], posts:[]},
+        "S3": {public:true, admins:["Admin1","Admin2"], posts:[]}
+    }
+};
+
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function openPlatform(name){
+    currentPlatform = name;
+    document.getElementById("platformTitle").innerText = "Rooms in " + name;
+    showPage("rooms");
+    updateRooms();
+}
+
+function updateRooms(){
+    let list = document.getElementById("roomList");
+    list.innerHTML="";
+    for(let room in data[currentPlatform]){
+        let r = data[currentPlatform][room];
+        list.innerHTML += `
+        <div class="card">
+        <h3>${room}</h3>
+        <p>Admins: ${r.admins.join(", ")}</p>
+        <p>Status: ${r.public ? "Public" : "Private"}</p>
+        <button onclick="enterRoom('${room}')">Visit</button>
+        </div>`;
+    }
+}
+
+function enterRoom(room){
+    let r = data[currentPlatform][room];
+
+    if(!r.public && userRoom !== room){
+        alert("This is a private room. Access denied.");
+        return;
+    }
+
+    currentRoom = room;
+    document.getElementById("roomTitle").innerText = room;
+
+    if(!userRoom){
+        userRoom = room;
+        document.getElementById("membershipStatus").innerText = "You are now a member of this room.";
+    } else if(userRoom === room){
+        document.getElementById("membershipStatus").innerText = "You are a member here.";
+    } else {
+        document.getElementById("membershipStatus").innerText = "You are visiting (read-only).";
+    }
+
+    showPage("posts");
+    updatePosts();
+}
+
+function addPost(){
+    if(userRoom !== currentRoom){
+        alert("You can only post in your joined room.");
+        return;
+    }
+
+    let text = document.getElementById("postInput").value;
+    if(!text) return;
+
+    data[currentPlatform][currentRoom].posts.push({
+        text:text,
+        likes:0,
+        dislikes:0,
+        liked:false,
+        disliked:false
+    });
+
+    document.getElementById("postInput").value="";
+    updatePosts();
+}
+
+function updatePosts(){
+    let list=document.getElementById("postList");
+    list.innerHTML="";
+
+    data[currentPlatform][currentRoom].posts.forEach((p,i)=>{
+        list.innerHTML+=`
+        <div class="card">
+        ${p.text}<br>
+        Likes: ${p.likes}
+        <button onclick="likePost(${i})">Like</button>
+        Dislikes: ${p.dislikes}
+        <button onclick="dislikePost(${i})">Dislike</button>
+        </div>`;
+    });
+}
+
+function likePost(i){
+    let p=data[currentPlatform][currentRoom].posts[i];
+    if(p.liked) return;
+    p.likes++;
+    p.liked=true;
+    if(p.disliked){
+        p.dislikes--;
+        p.disliked=false;
+    }
+    updatePosts();
+}
+
+function dislikePost(i){
+    let p=data[currentPlatform][currentRoom].posts[i];
+    if(p.disliked) return;
+    p.dislikes++;
+    p.disliked=true;
+    if(p.liked){
+        p.likes--;
+        p.liked=false;
+    }
+    updatePosts();
+}
+</script>
+
+</body>
+</html>
